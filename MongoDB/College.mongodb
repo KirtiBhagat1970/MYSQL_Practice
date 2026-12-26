@@ -1,0 +1,141 @@
+-- 1.Create Database and Collection
+use College
+
+db.createCollection("Students")
+
+-- 2.Insert at least 5 documents
+db.Students.insertMany([
+    {
+        StudRollNo: 1,
+        StudName: "Aashi",
+        Grade: "A",
+        Hobbies: ["Reading", "Cycling"],
+        Fees: 5000
+    },
+    {
+        StudRollNo: 2,
+        StudName: "Smith",
+        Grade: "B",
+        Hobbies: ["Dancing", "Singing"],
+        Fees: 6000
+    },
+    {
+        StudRollNo: 3,
+        StudName: "Kiran",
+        Grade: "C",
+        Hobbies: ["Cycling", "Reading"],
+        Fees: 5500
+    },
+    {
+        StudRollNo: 4,
+        StudName: "Anjali",
+        Grade: "B",
+        Hobbies: ["Singing", "Drawing"],
+        Fees: 7000
+    },
+    {
+        StudRollNo: 5,
+        StudName: "Rahul",
+        Grade: "A",
+        Hobbies: ["Cycling", "Cricket"],
+        Fees: 6500
+    },
+    {
+        StudRollNo: 6,
+        StudName: "Priya",
+        Grade: "C",
+        Hobbies: ["Dancing", "Reading"],
+        Fees: 7500
+    },
+    {
+        StudRollNo: 7,
+        StudName: "Aarti",
+        Grade: "A",
+        Hobbies: ["Cycling", "Music"],
+        Fees: 8000
+    }
+])
+
+-- 3.Find students whose name starts with A and ends with I
+db.Students.find({
+    StudName: /^A.*i$/i
+})
+
+-- 4.Update grade of Smith to A
+db.Students.updateOne(
+    {StudName: "Smith"},
+    {$set: {Grade: "A"}}
+)
+
+-- 5.Increment StudRollNo of Kiran by 1
+db.Students.updateOne(
+    {StudName: "Kiran"},
+    {$inc: {StudRollNo: 1}}
+)
+
+
+-- 6.Delete student having roll number 4
+db.Students.deleteOne({
+    StudRollNo: 4
+})
+
+-- 7.Count students having grade B
+db.Students.countDocuments({
+    Grade: "B"
+})
+
+--8.Sort students by roll number in ascending order
+db.Students.find().sort({
+    StudRollNo: 1
+})
+
+-- 9.Skip first 3 documents and display next 2 documents
+db.Students.find().skip(3).limit(2)
+
+-- 10.Find grade A students having Cycling hobby
+db.Students.find({
+    Grade: "A",
+    Hobbies: "Cycling"
+})
+
+-- 11.Use $in and $nin
+db.Students.find({
+    Grade: {$in: ["A", "B"]}
+})
+
+-- 12.Find total number of documents using count function
+db.Students.countDocuments()
+
+-- 13.Display documents using $group
+db.Students.aggregate([
+    {
+        $group: {
+            _id: "$Grade",
+            totalStudents: {$sum: 1}
+        }
+    }
+])
+
+-- 14.Find students whose roll number is greater than 5
+db.Students.find({
+    StudRollNo: {$gt: 5}
+})
+
+-- 15.Find students whose grade is A or C
+db.Students.find({
+    Grade: {$in: ["A", "C"]}
+})
+
+-- 16. Find students whose roll number is between 3 and 7 (inclusive)
+db.Students.find({
+    StudRollNo: {$gte: 3, $lte: 7}
+})
+
+-- 17.Remove Fees field from students with roll number 2 and 3
+db.Students.updateMany(
+    {StudRollNo: {$in: [2, 3]}},
+    {$unset: {Fees: ""}}
+)
+
+-- 18. Drop Collection and Database
+db.Students.drop()
