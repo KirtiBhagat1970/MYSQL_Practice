@@ -1,0 +1,433 @@
+
+// ==========================================
+// MONGODB COMPLETE SYNTAX NOTES
+// ==========================================
+
+
+// 1. DATABASE OPERATIONS
+
+use Company
+
+db
+
+show dbs
+
+show collections
+
+
+// 2. CREATE COLLECTION
+
+db.createCollection("Employee")
+
+
+// 3. INSERT ONE DOCUMENT
+
+db.Employee.insertOne({
+    ID: 1,
+    Name: "Arav",
+    department: "IT",
+    Salary: 25000
+})
+
+
+// 4. INSERT MANY DOCUMENTS
+
+db.Employee.insertMany([
+    {ID: 2, Name: "Riya", department: "MCA", Salary: 35000},
+    {ID: 3, Name: "Ravi", department: "IT", Salary: 30000},
+    {ID: 4, Name: "Mangesh", department: "MBA", Salary: 25000}
+])
+
+
+// 5. FIND OPERATIONS
+
+// Find all documents
+db.Employee.find()
+
+// Find one document
+db.Employee.findOne({Name: "Ravi"})
+
+// Find by department
+db.Employee.find({department: "IT"})
+
+// Find by age
+db.Employee.find({Age: 32})
+
+
+// 6. UPDATE ONE
+
+db.Employee.updateOne(
+    {Name: "Mangesh"},
+    {$set: {Department: "MCA"}}
+)
+
+
+// 7. UPDATE MANY
+
+db.Employee.updateMany(
+    {},
+    {$set: {Hobbies: ["Playing games", "Singing"]}}
+)
+
+
+// 8. NESTED DOCUMENT
+
+db.Employee.updateOne(
+    {Name: "Mangesh"},
+    {
+        $set: {
+            idcards: {
+                hasPanCard: true,
+                hasAdharCard: true
+            }
+        }
+    }
+)
+
+// Find nested field
+db.Employee.find({"idcards.hasPanCard": true})
+
+
+// 9. INCREMENT OPERATOR
+
+db.Employee.updateMany(
+    {},
+    {$inc: {ID: 1}}
+)
+
+
+// 10. COMPARISON OPERATORS
+
+// Greater than
+db.Employee.find({Salary: {$gt: 25000}})
+
+// Less than
+db.Employee.find({Salary: {$lt: 30000}})
+
+// Greater than or equal
+db.Employee.find({Salary: {$gte: 45000}})
+
+// Less than or equal
+db.Employee.find({Salary: {$lte: 35000}})
+
+// Not equal
+db.Employee.find({Salary: {$ne: 45000}})
+
+// Equal
+db.Employee.find({Salary: {$eq: 45000}})
+
+
+// 11. IN AND NIN OPERATORS
+
+// Name is Ravi or Anvi
+db.Employee.find({
+    Name: {$in: ["Ravi", "Anvi"]}
+})
+
+// Name is neither Ravi nor Anvi
+db.Employee.find({
+    Name: {$nin: ["Ravi", "Anvi"]}
+})
+
+
+// 12. COUNT OPERATIONS
+
+db.Employee.find({}).count()
+
+db.Employee.countDocuments({})
+
+db.Employee.countDocuments({department: "IT"})
+
+db.Employee.find({Hobbies: "Singing"}).count()
+
+
+// 13. SKIP AND LIMIT
+
+// Skip first 5 documents
+db.Employee.find().skip(5)
+
+// Display only 2 documents
+db.Employee.find().limit(2)
+
+// Skip 5 and display 2
+db.Employee.find().skip(5).limit(2)
+
+// Display third, fourth and fifth documents
+db.Employee.find().skip(2).limit(3)
+
+
+// 14. SORT OPERATIONS
+
+// Ascending order
+db.Employee.find().sort({Salary: 1})
+
+// Descending order
+db.Employee.find().sort({Salary: -1})
+
+
+// 15. DELETE OPERATIONS
+
+// Delete one document
+db.Employee.deleteOne({Name: "Ravi"})
+
+// Delete multiple documents
+db.Employee.deleteMany({Salary: 45000})
+
+// Delete all documents
+db.Employee.deleteMany({})
+
+
+// 16. AGGREGATION AND GROUP
+
+// Count employees department-wise
+db.Employee.aggregate([
+    {
+        $group: {
+            _id: "$department",
+            count: {$sum: 1}
+        }
+    }
+])
+
+// Total salary department-wise
+db.Employee.aggregate([
+    {
+        $group: {
+            _id: "$department",
+            totalSalary: {$sum: "$Salary"}
+        }
+    }
+])
+
+
+// 17. ARRAY OPERATIONS
+
+// Add one hobby
+db.Employee.updateOne(
+    {Name: "Kiran"},
+    {$push: {Hobbies: "Basketball"}}
+)
+
+// Add multiple hobbies
+db.Employee.updateMany(
+    {Name: {$in: ["Girish", "Raj", "Anvi"]}},
+    {
+        $push: {
+            Hobbies: {
+                $each: ["Basketball", "Photography"]
+            }
+        }
+    }
+)
+
+// Find employees with more than one hobby
+db.Employee.find({
+    $expr: {
+        $gt: [{$size: "$Hobbies"}, 1]
+    }
+})
+
+// Find employees with less than one hobby
+db.Employee.find({
+    $lt: [{$size: "$Hobbies"}, 1]
+})
+
+// Remove Hobbies field
+db.Employee.updateMany(
+    {},
+    {$unset: {Hobbies: ""}}
+)
+
+
+// 18. DATE OPERATIONS
+
+// Add specific date to one employee
+db.Employee.updateOne(
+    {Name: "Raj"},
+    {$set: {DOJ: new Date("2024-11-20")}}
+)
+
+// Add current date to all employees
+db.Employee.updateMany(
+    {},
+    {$set: {DOJ: new Date()}}
+)
+
+// Find employees who joined after a date
+db.Employee.find({
+    DOJ: {$gt: new Date("2024-12-01")}
+})
+
+
+// 19. OBJECT ID
+
+db.Employee.find({
+    _id: ObjectId("6744186cab02590cdf228fb6")
+})
+
+
+// 20. PROJECTION
+
+// Display Name, department, Salary and ID
+db.Employee.find(
+    {},
+    {Name: 1, department: 1, Salary: 1, _id: 1}
+)
+
+// Display only Name and Salary
+db.Employee.find(
+    {},
+    {Name: 1, Salary: 1, _id: 0}
+)
+
+// Find using ObjectId and hide _id
+db.Employee.find(
+    {_id: ObjectId("67502bf8923224e6d0228fb5")},
+    {Name: 1, Salary: 1, _id: 0}
+)
+
+
+// 21. REGULAR EXPRESSIONS
+
+// Name starts with S
+db.Employee.find({
+    Name: {$regex: /^S/}
+})
+
+// Name ends with S
+db.Employee.find({
+    Name: {$regex: /S$/}
+})
+
+// Name contains a
+db.Employee.find({
+    Name: {$regex: /a/}
+})
+
+// Case-insensitive search
+db.Employee.find({
+    Name: {$regex: /a/, $options: "i"}
+})
+
+
+// 22. NULL OPERATIONS
+
+// Set salary to NULL for ID 3 and 4
+db.Employee.updateMany(
+    {ID: {$in: [3, 4]}},
+    {$set: {Salary: null}}
+)
+
+// Find NULL salary
+db.Employee.find({Salary: null})
+
+// Remove Salary field
+db.Employee.updateMany(
+    {ID: {$in: [3, 4]}},
+    {$unset: {Salary: ""}}
+)
+
+
+// ==========================================
+// 23. STAFF AND DEPARTMENT PRACTICAL
+// ==========================================
+
+use college
+
+
+// Insert Staff records
+
+db.Staff.insertMany([
+    {
+        StaffId: 1,
+        Name: "Ankit",
+        Departmentid: 101,
+        Skills: ["JavaScript", "Python"],
+        DOJ: new Date("2018-01-15")
+    },
+    {
+        StaffId: 2,
+        Name: "Smith",
+        Departmentid: 102,
+        Skills: ["Java", "C++"],
+        DOJ: new Date("2019-05-20")
+    },
+    {
+        StaffId: 3,
+        Name: "Hima",
+        Age: 28,
+        Departmentid: 101,
+        Skills: ["Python", "R"],
+        DOJ: new Date("2020-07-22")
+    },
+    {
+        StaffId: 4,
+        Name: "David",
+        Age: 40,
+        Departmentid: 103,
+        Skills: ["HTML", "CSS"],
+        DOJ: new Date("2017-09-12")
+    },
+    {
+        StaffId: 5,
+        Name: "Reva",
+        Age: 25,
+        Departmentid: 104,
+        Skills: ["React", "Node.js"],
+        DOJ: new Date("2021-02-01")
+    }
+])
+
+
+// Insert Department records
+
+db.Department.insertMany([
+    {
+        DeptId: 101,
+        DeptName: "Software Development",
+        Manager: "Alice"
+    },
+    {
+        DeptId: 102,
+        DeptName: "Quality Assurance",
+        Manager: "Smith"
+    },
+    {
+        DeptId: 103,
+        DeptName: "UI/UX",
+        Manager: "David"
+    },
+    {
+        DeptId: 104,
+        DeptName: "DevOps",
+        Manager: "Eva"
+    }
+])
+
+
+// Find department
+
+const department = db.Department.findOne({
+    DeptName: "Quality Assurance"
+})
+
+// Find staff in that department
+
+db.Staff.find({
+    Departmentid: department.DeptId
+})
+
+// Count employees in Quality Assurance
+
+const qaDept = db.Department.findOne({
+    DeptName: "Quality Assurance"
+})
+
+db.Staff.countDocuments({
+    Departmentid: qaDept.DeptId
+})
+
+
+// ==========================================
+// END OF MONGODB NOTES
+// ==========================================
